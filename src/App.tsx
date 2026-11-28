@@ -44,6 +44,8 @@ function App() {
     { id: 2, text: "Ежедневная задача 2", completed: false },
   ]);
 
+  const [newTaskText, setNewTaskText] = useState<string>("");
+
   // Функции для переключения состояния выполнения задач
   const toggleTaskCompletion = (id: number) => {
     setTasks(
@@ -61,23 +63,31 @@ function App() {
     );
   };
 
-  // Функция для добавления новой задачи
+  // Функции для добавления новой задачи
   const addTask = () => {
+    const text = newTaskText.trim();
+    if (!text) return;
+
     const newTask: Task = {
       id: Date.now(),
-      text: "Новая задача",
+      text,
       completed: false,
     };
     setTasks([...tasks, newTask]);
+    setNewTaskText("");
   };
 
   const addDailyTask = () => {
+    const text = newTaskText.trim();
+    if (!text) return;
+
     const newDailyTask: Task = {
       id: Date.now(),
-      text: "Новая ежедневная задача",
+      text,
       completed: false,
     };
     setDailyTasks([...dailyTasks, newDailyTask]);
+    setNewTaskText("");
   };
 
   return (
@@ -90,8 +100,14 @@ function App() {
         <span>XP 0/100</span>
       </div>
 
-      <button onClick={addTask}>Добавить новую задачу</button>
+      <input
+        type="text"
+        value={newTaskText}
+        onChange={(e) => setNewTaskText(e.target.value)}
+        placeholder="Текст задачи"
+      />
 
+      <button onClick={addTask}>Добавить новую задачу</button>
       <button onClick={addDailyTask}>Добавить новую ежедневную задачу</button>
 
       <div>
