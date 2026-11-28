@@ -19,7 +19,7 @@ function TaskList({ tasks, onToggle }: TaskListProps) {
     <ul>
       {tasks.map((task) => (
         <li key={task.id}>
-          {task.id} {task.text}{" "}
+          {task.text}{" "}
           <input
             type="checkbox"
             checked={task.completed}
@@ -61,6 +61,25 @@ function App() {
     );
   };
 
+  // Функция для добавления новой задачи
+  const addTask = () => {
+    const newTask: Task = {
+      id: Date.now(),
+      text: "Новая задача",
+      completed: false,
+    };
+    setTasks([...tasks, newTask]);
+  };
+
+  const addDailyTask = () => {
+    const newDailyTask: Task = {
+      id: Date.now(),
+      text: "Новая ежедневная задача",
+      completed: false,
+    };
+    setDailyTasks([...dailyTasks, newDailyTask]);
+  };
+
   return (
     <>
       <h1>Мой сайт RPG</h1>
@@ -71,9 +90,9 @@ function App() {
         <span>XP 0/100</span>
       </div>
 
-      <button>Добавить новую задачу</button>
+      <button onClick={addTask}>Добавить новую задачу</button>
 
-      <button>Добавить новую ежедневную задачу</button>
+      <button onClick={addDailyTask}>Добавить новую ежедневную задачу</button>
 
       <div>
         <p>Задачи на сегодня:</p>
