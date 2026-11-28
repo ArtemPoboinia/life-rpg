@@ -1,26 +1,75 @@
 import { useState } from "react";
 import "./App.css";
 
-function App() {
-  type Task = {
-    id: number;
-    text: string;
-    completed: boolean;
-  };
+// Типы для задач и пропсов компонента TaskList
+type Task = {
+  id: number;
+  text: string;
+  completed: boolean;
+};
 
-  const tasks: Task[] = [
+type TaskListProps = {
+  tasks: Task[];
+  onToggle: (id: number) => void;
+};
+
+// Компонент для отображения списка задач
+function TaskList({ tasks, onToggle }: TaskListProps) {
+  return (
+    <ul>
+      {tasks.map((task) => (
+        <li key={task.id}>
+          {task.id} {task.text}{" "}
+          <input
+            type="checkbox"
+            checked={task.completed}
+            onChange={() => onToggle(task.id)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function App() {
+  // Состояния для хранения задач и ежедневных задач
+  const [tasks, setTasks] = useState<Task[]>([
     { id: 1, text: "Задача 1", completed: false },
     { id: 2, text: "Задача 2", completed: false },
     { id: 3, text: "Задача 3", completed: false },
-  ];
+  ]);
+
+  const [dailyTasks, setDailyTasks] = useState<Task[]>([
+    { id: 1, text: "Ежедневная задача 1", completed: false },
+    { id: 2, text: "Ежедневная задача 2", completed: false },
+  ]);
+
+  // Функции для переключения состояния выполнения задач
+  const toggleTaskCompletion = (id: number) => {
+    setTasks(
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
+    );
+  };
+
+  const toggleDailyTaskCompletion = (id: number) => {
+    setDailyTasks(
+      dailyTasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
+    );
+  };
 
   return (
     <>
       <h1>Мой сайт RPG</h1>
 
-      <span> Побойня Артём</span>
-      <span>Уровень - 1</span>
-      <span>XP 0/100</span>
+      <div>
+        <span>Побойня Артём</span>
+        <span>Уровень - 1</span>
+        <span>XP 0/100</span>
+      </div>
 
       <button>Добавить новую задачу</button>
 
@@ -28,20 +77,10 @@ function App() {
 
       <div>
         <p>Задачи на сегодня:</p>
-
-        <ul>
-          {tasks.map((task) => (
-            <li key={task.id}>
-              {task.id} {task.text} <input type="checkbox" checked={task.completed} />
-            </li>
-          ))}
-        </ul>
+        <TaskList tasks={tasks} onToggle={toggleTaskCompletion} />
 
         <p>Ежедневные:</p>
-
-        <ul>
-          <li>Задача 1</li>
-        </ul>
+        <TaskList tasks={dailyTasks} onToggle={toggleDailyTaskCompletion} />
       </div>
     </>
   );
