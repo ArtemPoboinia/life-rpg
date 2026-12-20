@@ -6,6 +6,7 @@ type Task = {
   id: number;
   text: string;
   completed: boolean;
+  xp: number;
 };
 
 type TaskListProps = {
@@ -19,7 +20,7 @@ function TaskList({ tasks, onToggle }: TaskListProps) {
     <ul>
       {tasks.map((task) => (
         <li key={task.id}>
-          {task.text}{" "}
+          {task.text}{" XP: "}{task.xp}
           <input
             type="checkbox"
             checked={task.completed}
@@ -34,17 +35,20 @@ function TaskList({ tasks, onToggle }: TaskListProps) {
 function App() {
   // Состояния для хранения задач и ежедневных задач
   const [tasks, setTasks] = useState<Task[]>([
-    { id: 1, text: "Задача 1", completed: false },
-    { id: 2, text: "Задача 2", completed: false },
-    { id: 3, text: "Задача 3", completed: false },
+    { id: 1, text: "Задача 1", completed: false , xp: 10},
+    { id: 2, text: "Задача 2", completed: false , xp: 20},
+    { id: 3, text: "Задача 3", completed: false , xp: 30},
   ]);
 
   const [dailyTasks, setDailyTasks] = useState<Task[]>([
-    { id: 1, text: "Ежедневная задача 1", completed: false },
-    { id: 2, text: "Ежедневная задача 2", completed: false },
+    { id: 1, text: "Ежедневная задача 1", completed: false , xp: 10},
+    { id: 2, text: "Ежедневная задача 2", completed: false , xp: 20},
   ]);
 
+  // Состояние для хранения текста новой задач
   const [newTaskText, setNewTaskText] = useState<string>("");
+
+  const [newTaskXP, setNewTaskXP] = useState<number>(10);
 
   // Функции для переключения состояния выполнения задач
   const toggleTaskCompletion = (id: number) => {
@@ -66,12 +70,13 @@ function App() {
   // Функции для добавления новой задачи
   const addTask = () => {
     const text = newTaskText.trim();
-    if (!text) return;
+    if (!text || newTaskXP <= 0) return;
 
     const newTask: Task = {
       id: Date.now(),
       text,
       completed: false,
+      xp: newTaskXP,
     };
     setTasks([...tasks, newTask]);
     setNewTaskText("");
@@ -79,12 +84,13 @@ function App() {
 
   const addDailyTask = () => {
     const text = newTaskText.trim();
-    if (!text) return;
+    if (!text || newTaskXP <= 0) return;
 
     const newDailyTask: Task = {
       id: Date.now(),
       text,
       completed: false,
+      xp: newTaskXP,
     };
     setDailyTasks([...dailyTasks, newDailyTask]);
     setNewTaskText("");
@@ -105,6 +111,13 @@ function App() {
         value={newTaskText}
         onChange={(e) => setNewTaskText(e.target.value)}
         placeholder="Текст задачи"
+      />
+
+      <input
+        type="number"
+        value={newTaskXP}
+        onChange={(e) => setNewTaskXP(parseInt(e.target.value) || 0)}
+        placeholder="XP за задачу"
       />
 
       <button onClick={addTask}>Добавить новую задачу</button>
