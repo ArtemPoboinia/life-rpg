@@ -14,13 +14,31 @@ type TaskListProps = {
   onToggle: (id: number) => void;
 };
 
+// Сколько XP нужно, чтобы перейти с уровня N на N+1
+const xpForLevelUp = (level: number) => 100 * level;
+
+// Считаем уровень и прогресс из общего XP
+function getLevelInfo(totalXp: number) {
+  let level = 1;
+  let xpLeft = totalXp;
+
+  while (xpLeft >= xpForLevelUp(level)) {
+    xpLeft -= xpForLevelUp(level);
+    level++;
+  }
+
+  return { level, xpInLevel: xpLeft, xpNeeded: xpForLevelUp(level) };
+}
+
 // Компонент для отображения списка задач
 function TaskList({ tasks, onToggle }: TaskListProps) {
   return (
     <ul>
       {tasks.map((task) => (
         <li key={task.id}>
-          {task.text}{" XP: "}{task.xp}
+          {task.text}
+          {" XP: "}
+          {task.xp}
           <input
             type="checkbox"
             checked={task.completed}
@@ -35,83 +53,72 @@ function TaskList({ tasks, onToggle }: TaskListProps) {
 function App() {
   // Состояния для хранения задач и ежедневных задач
   const [tasks, setTasks] = useState<Task[]>([
-    { id: 1, text: "Задача 1", completed: false , xp: 10},
-    { id: 2, text: "Задача 2", completed: false , xp: 20},
-    { id: 3, text: "Задача 3", completed: false , xp: 30},
+    { id: 1, text: "Задача 1", completed: false, xp: 10 },
+    { id: 2, text: "Задача 2", completed: false, xp: 20 },
+    { id: 3, text: "Задача 3", completed: false, xp: 30 },
   ]);
 
   const [dailyTasks, setDailyTasks] = useState<Task[]>([
-    { id: 1, text: "Ежедневная задача 1", completed: false , xp: 10},
-    { id: 2, text: "Ежедневная задача 2", completed: false , xp: 20},
+    { id: 1, text: "Ежедневная задача 1", completed: false, xp: 10 },
+    { id: 2, text: "Ежедневная задача 2", completed: false, xp: 20 },
   ]);
 
-  // Состояние для хранения текста новой задач
+  // Состояния для формы добавления задачи
   const [newTaskText, setNewTaskText] = useState<string>("");
+  const [newTaskXp, setNewTaskXp] = useState<number>(10);
 
-  const [newTaskXP, setNewTaskXP] = useState<number>(10);
+  // Общий XP, уровень и прогресс считаются из него
+  const [totalXp, setTotalXp] = useState<number>(0);
+  const { level, xpInLevel, xpNeeded } = getLevelInfo(totalXp);
 
-  const [totalXP, setTotalXP] = useState(0);
+  // Общая функция переключения задачи: меняет галочку и XP
+  const toggleTask = (
+    list: Task[],
+    setList: (tasks: Task[]) => void,
+    id: number,
+  ) => {
+    const task = list.find((t) => t.id === id);
+    if (!task) return;
 
-  const xpForLevelUp = (level: number) => 100 * level;
-
-  function getLevelInfo(totalXP: number) {
-    let level = 1;
-    let xpLeft = totalXP;
-
-    while (xpLeft >= xpForLevelUp(level)) {
-      xpLeft -= xpForLevelUp(level);
-      level++;
-    }
-
-    return { level, xpInLevel: xpLeft, xpNeeded: xpForLevelUp(level) };
-  }
-
-  const { level, xpInLevel, xpNeeded } = getLevelInfo(totalXP);
-
-  // Функции для переключения состояния выполнения задач
-  const toggleTaskCompletion = (id: number) => {
-    setTasks(
-      tasks.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task,
-      ),
+    // выполнили: +xp, сняли галочку: -xp (ниже нуля не уходим)
+    setTotalXp((prev) =>
+      Math.max(0, prev + (task.completed ? -task.xp : task.xp)),
     );
-  };
 
-  const toggleDailyTaskCompletion = (id: number) => {
-    setDailyTasks(
-      dailyTasks.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task,
-      ),
+    setList(
+      list.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
     );
   };
 
   // Функции для добавления новой задачи
   const addTask = () => {
     const text = newTaskText.trim();
-    if (!text || newTaskXP <= 0) return;
+    if (!text || newTaskXp <= 0) return;
 
     const newTask: Task = {
       id: Date.now(),
       text,
       completed: false,
-      xp: newTaskXP,
+      xp: newTaskXp,
     };
     setTasks([...tasks, newTask]);
     setNewTaskText("");
+    setNewTaskXp(10);
   };
 
   const addDailyTask = () => {
     const text = newTaskText.trim();
-    if (!text || newTaskXP <= 0) return;
+    if (!text || newTaskXp <= 0) return;
 
     const newDailyTask: Task = {
       id: Date.now(),
       text,
       completed: false,
-      xp: newTaskXP,
+      xp: newTaskXp,
     };
     setDailyTasks([...dailyTasks, newDailyTask]);
     setNewTaskText("");
+    setNewTaskXp(10);
   };
 
   return (
@@ -120,8 +127,11 @@ function App() {
 
       <div>
         <span>Побойня Артём</span>
-        <span>Уровень - {level}</span>
-        <span> XP: {xpInLevel}/{xpNeeded}</span>
+        <span> Уровень - {level}</span>
+        <span>
+          {" "}
+          XP: {xpInLevel}/{xpNeeded}
+        </span>
       </div>
 
       <input
@@ -133,8 +143,8 @@ function App() {
 
       <input
         type="number"
-        value={newTaskXP}
-        onChange={(e) => setNewTaskXP(parseInt(e.target.value) || 0)}
+        value={newTaskXp}
+        onChange={(e) => setNewTaskXp(parseInt(e.target.value) || 0)}
         placeholder="XP за задачу"
       />
 
@@ -143,10 +153,16 @@ function App() {
 
       <div>
         <p>Задачи на сегодня:</p>
-        <TaskList tasks={tasks} onToggle={toggleTaskCompletion} />
+        <TaskList
+          tasks={tasks}
+          onToggle={(id) => toggleTask(tasks, setTasks, id)}
+        />
 
         <p>Ежедневные:</p>
-        <TaskList tasks={dailyTasks} onToggle={toggleDailyTaskCompletion} />
+        <TaskList
+          tasks={dailyTasks}
+          onToggle={(id) => toggleTask(dailyTasks, setDailyTasks, id)}
+        />
       </div>
     </>
   );
