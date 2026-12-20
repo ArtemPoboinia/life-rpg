@@ -50,6 +50,24 @@ function App() {
 
   const [newTaskXP, setNewTaskXP] = useState<number>(10);
 
+  const [totalXP, setTotalXP] = useState(0);
+
+  const xpForLevelUp = (level: number) => 100 * level;
+
+  function getLevelInfo(totalXP: number) {
+    let level = 1;
+    let xpLeft = totalXP;
+
+    while (xpLeft >= xpForLevelUp(level)) {
+      xpLeft -= xpForLevelUp(level);
+      level++;
+    }
+
+    return { level, xpInLevel: xpLeft, xpNeeded: xpForLevelUp(level) };
+  }
+
+  const { level, xpInLevel, xpNeeded } = getLevelInfo(totalXP);
+
   // Функции для переключения состояния выполнения задач
   const toggleTaskCompletion = (id: number) => {
     setTasks(
@@ -102,8 +120,8 @@ function App() {
 
       <div>
         <span>Побойня Артём</span>
-        <span>Уровень - 1</span>
-        <span>XP 0/100</span>
+        <span>Уровень - {level}</span>
+        <span> XP: {xpInLevel}/{xpNeeded}</span>
       </div>
 
       <input
